@@ -44,6 +44,7 @@ jobs:
           version: v4.7.1
 
       - name: Configure AWS credentials
+        if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-session-name: GitHubActions-${{ github.run_id }}
@@ -51,34 +52,50 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Verify AWS credentials
+        if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: aws sts get-caller-identity
 
       - name: Terraform Init
+        if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: terraform init
 
       - name: Terraform Validate
+        if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: terraform validate
 
       - name: Terraform Format Check
+        if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: terraform fmt -recursive -check
         continue-on-error: true
 
       - name: Terraform Plan
+        if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: tfcmt -var target:dev plan -patch=false -- terraform plan -no-color
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Terraform Apply
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: terraform apply -auto-approve
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Output deployment info
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
         run: |
           echo "## 🎉 Development Environment Deployed!" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**ALB URL:** $(terraform output -raw alb_url)" >> $GITHUB_STEP_SUMMARY
           echo "**Cluster:** $(terraform output -raw cluster_name)" >> $GITHUB_STEP_SUMMARY
           echo "**Service:** $(terraform output -raw service_name)" >> $GITHUB_STEP_SUMMARY
+
+      - name: Skip deployment (Template repository)
+        if: github.event.repository.is_template == true || env.AWS_ROLE_ARN == ''
+        run: |
+          echo "## ℹ️ Deployment Skipped" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "This workflow is running on a template repository or AWS credentials are not configured." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "To enable deployment:" >> $GITHUB_STEP_SUMMARY
+          echo "1. Fork or create a new repository from this template" >> $GITHUB_STEP_SUMMARY
+          echo "2. Configure AWS_ROLE_ARN_DEV secret in repository settings" >> $GITHUB_STEP_SUMMARY

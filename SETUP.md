@@ -199,6 +199,11 @@ terraform output github_actions_role_arn
    - Name: `AWS_ROLE_ARN_DEV`
    - Value: `arn:aws:iam::123456789012:role/your-project-github-actions-dev`
 
+> **📝 重要**: このテンプレートはGitHub Template Repository対応です。
+> - テンプレートリポジトリでSecretが未設定の場合: ワークフローは正常に動作し、デプロイのみスキップされます
+> - Fork/クローン後にSecretを設定: 自動デプロイが有効になります
+> - これにより、テンプレートリポジトリでの意図しないデプロイを防ぎます
+
 ## ✅ ステップ8: CI/CDの動作確認
 
 ```bash

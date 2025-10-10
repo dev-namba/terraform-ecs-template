@@ -68,6 +68,7 @@ terraform apply  # 全体をデプロイ
 - ✅ **ALB + SSL**: HTTPS対応のロードバランサー
 - ✅ **Cloudflare R2**: S3互換の画像ストレージ（転送料無料）
 - ✅ **GitHub Actions OIDC**: アクセスキー不要の安全なCI/CD
+- ✅ **テンプレート対応**: Secrets未設定時は自動デプロイをスキップ
 - ✅ **オートスケーリング**: CPU使用率に応じた自動スケール
 - ✅ **マルチ環境**: 開発・本番環境を分離管理
 - ✅ **コスト最適化**: 開発環境は最小構成（月$50〜）
@@ -226,6 +227,8 @@ GitHubリポジトリで設定：
 3. 以下を追加：
    - Name: `AWS_ROLE_ARN_DEV`
    - Value: `arn:aws:iam::123456789012:role/myapp-github-actions-dev`
+
+> **📝 注意**: テンプレートリポジトリの場合、このSecretが未設定でもワークフローは正常に動作し、デプロイはスキップされます。Fork/クローン後にSecretを設定することで、自動デプロイが有効になります。
 
 ### ステップ11: CI/CDの動作確認
 
@@ -514,6 +517,8 @@ terraform output github_actions_role_arn
 GitHubで設定：
 - Name: `AWS_ROLE_ARN_PRD`
 - Value: `arn:aws:iam::123456789012:role/myapp-github-actions-prd`
+
+> **📝 注意**: テンプレートリポジトリの場合、このSecretが未設定でもワークフローは正常に動作し、デプロイはスキップされます。Fork/クローン後にSecretを設定することで、自動デプロイが有効になります。
 
 ### ステップ12: 監視の設定
 
