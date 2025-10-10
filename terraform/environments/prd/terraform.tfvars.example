@@ -1,0 +1,160 @@
+# ========================================
+# Production Environment - Configuration
+# ========================================
+# 本番環境の実際の設定値
+
+# --------------------------------------------------
+# 基本情報
+# --------------------------------------------------
+project_name   = "myapp"
+env_name       = "prd"
+aws_region     = "ap-northeast-1"
+aws_account_id = "123456789012"  # ← あなたのAWSアカウントIDに変更
+
+# --------------------------------------------------
+# ネットワーク設定（高可用性）
+# --------------------------------------------------
+vpc_cidr             = "10.1.0.0/16"  # devと被らないように変更
+availability_zones   = ["ap-northeast-1a", "ap-northeast-1c"]
+public_subnet_cidrs  = ["10.1.0.0/24", "10.1.1.0/24"]
+private_subnet_cidrs = ["10.1.10.0/24", "10.1.11.0/24"]
+nat_gateway_count    = 2  # 高可用性：各AZに1個ずつ
+
+# --------------------------------------------------
+# ECR設定
+# --------------------------------------------------
+ecr_repositories = [
+  {
+    name        = "api"
+    description = "本番APIサーバー"
+  }
+]
+image_retention_count         = 10    # 本番は多めに保持
+enable_scan_on_push           = true  # セキュリティ：脆弱性スキャン有効
+enable_image_tag_immutability = true  # セキュリティ：タグ上書き禁止
+
+# --------------------------------------------------
+# IAM設定
+# --------------------------------------------------
+enable_github_oidc = true
+github_org         = "your-github-org"  # ← 変更必須
+github_repositories = [
+  "your-github-org/your-repo-name"     # ← 変更必須
+]
+github_branches = ["main"]  # 本番はmainブランチのみ
+
+# ECS Exec無効（セキュリティ）
+enable_ecs_exec = false
+
+# Cloudflare R2設定
+enable_r2_access = true
+r2_bucket_names = [
+  "myapp-images-prd"  # ← 本番用バケット
+]
+
+# CloudWatch Logs保持期間（監査対応）
+log_retention_days = 90
+
+# Secrets Manager ARN（本番用）
+secrets_arns = [
+  # "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:myapp-prd-db-password-xxx",
+]
+
+# 追加のIAMポリシー
+additional_task_policy_statements = [
+  # 例: SES送信権限（本番環境）
+  # {
+  #   effect    = "Allow"
+  #   actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+  #   resources = ["*"]
+  # }
+]
+
+# --------------------------------------------------
+# ALB設定
+# --------------------------------------------------
+domain_name           = "api.example.com"  # ← 本番ドメイン
+create_route53_record = true               # DNS自動設定
+route53_zone_id       = "Z1234567890ABC"   # ← Route53ゾーンID
+# または既存の証明書を使用
+# certificate_arn = "arn:aws:acm:ap-northeast-1:123:certificate/xxx"
+
+# ヘルスチェック設定（厳密に）
+health_check_path                = "/health"
+health_check_interval            = 15  # 素早く検知
+health_check_timeout             = 5
+health_check_healthy_threshold   = 2
+health_check_unhealthy_threshold = 2   # 早めに異常判定
+
+# タイムアウト設定
+alb_idle_timeout     = 60
+deregistration_delay = 60  # Graceful Shutdown を待つ
+
+# セキュリティ設定
+enable_alb_deletion_protection = true  # 削除保護（事故防止）
+enable_alb_access_logs         = true  # アクセスログ（監査）
+alb_access_logs_bucket         = "myapp-alb-logs-prd"  # ← 事前作成
+
+# --------------------------------------------------
+# ECS設定
+# --------------------------------------------------
+# コンテナイメージ（本番用）
+container_image = "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/myapp-api-prd:latest"
+container_name  = "app"
+container_port  = 3000
+
+# タスクスペック（本番推奨）
+task_cpu    = 512   # 0.5 vCPU
+task_memory = 1024  # 1 GB
+
+# サービス設定（冗長化）
+desired_count = 2  # 最低2タスク（高可用性）
+
+# デプロイ設定（ダウンタイムなし）
+deployment_minimum_healthy_percent = 100  # 常に全タスク維持
+deployment_maximum_percent         = 200  # ローリングアップデート
+
+# オートスケーリング（有効）
+enable_autoscaling        = true
+autoscaling_min_capacity  = 2  # 最低2タスク維持
+autoscaling_max_capacity  = 8  # 最大8タスク
+autoscaling_cpu_threshold = 70 # CPU 70%でスケールアウト
+
+# 環境変数
+environment_variables = {
+  NODE_ENV  = "production"
+  PORT      = "3000"
+  LOG_LEVEL = "info"  # 本番はinfoレベル
+}
+
+# Secrets Manager環境変数（本番用）
+secrets = [
+  # {
+  #   name      = "DATABASE_URL"
+  #   valueFrom = "arn:aws:secretsmanager:ap-northeast-1:123:secret:prd-db-url"
+  # },
+  # {
+  #   name      = "REDIS_URL"
+  #   valueFrom = "arn:aws:secretsmanager:ap-northeast-1:123:secret:prd-redis-url"
+  # },
+  # {
+  #   name      = "API_KEY"
+  #   valueFrom = "arn:aws:secretsmanager:ap-northeast-1:123:secret:prd-api-key"
+  # }
+]
+
+# ヘルスチェック猶予期間
+health_check_grace_period = 60
+
+# --------------------------------------------------
+# 共通タグ
+# --------------------------------------------------
+common_tags = {
+  Environment = "prd"
+  Project     = "myapp"
+  ManagedBy   = "Terraform"
+  Owner       = "PlatformTeam"
+  CostCenter  = "Production"
+  Compliance  = "required"
+  Backup      = "required"
+}

@@ -1,0 +1,167 @@
+# ========================================
+# Development Environment - Configuration
+# ========================================
+# 開発環境の実際の設定値
+
+# --------------------------------------------------
+# 基本情報
+# --------------------------------------------------
+project_name   = "myapp"
+env_name       = "dev"
+aws_region     = "ap-northeast-1"
+aws_account_id = "123456789012"  # ← あなたのAWSアカウントIDに変更
+
+# --------------------------------------------------
+# ネットワーク設定（コスト最適化）
+# --------------------------------------------------
+vpc_cidr             = "10.0.0.0/16"
+availability_zones   = ["ap-northeast-1a", "ap-northeast-1c"]  # 2つのAZ
+public_subnet_cidrs  = ["10.0.0.0/24", "10.0.1.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
+nat_gateway_count    = 1  # コスト削減：NAT Gateway 1個のみ
+
+# --------------------------------------------------
+# Secrets Manager設定
+# --------------------------------------------------
+# Terraformでシークレットの箱だけ作成
+# 実際の値は terraform apply 後に AWS CLI で設定
+secret_definitions = [
+  {
+    name        = "database-url"
+    description = "データベース接続URL"
+  },
+  {
+    name        = "redis-url"
+    description = "Redis接続URL"
+  },
+  {
+    name        = "api-key"
+    description = "外部APIキー"
+  }
+]
+
+# --------------------------------------------------
+# ECR設定
+# --------------------------------------------------
+ecr_repositories = [
+  {
+    name        = "api"
+    description = "メインAPIサーバー"
+  }
+]
+image_retention_count         = 3      # 最新3つのみ保持
+enable_scan_on_push           = false  # コスト削減
+enable_image_tag_immutability = false  # 柔軟性重視
+
+# --------------------------------------------------
+# IAM設定
+# --------------------------------------------------
+enable_github_oidc = true
+github_org         = "your-github-org"           # ← 変更必須
+github_repositories = [
+  "your-github-org/your-repo-name"              # ← 変更必須
+]
+github_branches = ["main", "develop", "feature/*"]
+
+# ECS Exec有効（デバッグ用）
+enable_ecs_exec = true
+
+# Cloudflare R2設定
+enable_r2_access = true
+r2_bucket_names = [
+  "myapp-images-dev"  # ← Cloudflareで作成したバケット名
+]
+
+# CloudWatch Logs保持期間（コスト削減）
+log_retention_days = 3
+
+# Secrets Manager ARN（作成後に追加）
+secrets_arns = [
+  # "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:myapp-db-password-xxx",
+]
+
+# 追加のIAMポリシー（必要に応じて）
+additional_task_policy_statements = [
+  # 例: SES送信権限
+  # {
+  #   effect    = "Allow"
+  #   actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+  #   resources = ["*"]
+  # }
+]
+
+# --------------------------------------------------
+# ALB設定
+# --------------------------------------------------
+domain_name           = ""     # HTTPのみ（SSL証明書なし）
+create_route53_record = false
+health_check_path     = "/health"
+
+# ヘルスチェック設定（デフォルト値）
+health_check_interval            = 30
+health_check_timeout             = 5
+health_check_healthy_threshold   = 2
+health_check_unhealthy_threshold = 3
+
+# タイムアウト設定
+alb_idle_timeout     = 60
+deregistration_delay = 30
+
+# セキュリティ設定
+enable_alb_deletion_protection = false  # 開発環境は削除可能
+enable_alb_access_logs         = false  # コスト削減
+
+# --------------------------------------------------
+# ECS設定
+# --------------------------------------------------
+# コンテナイメージ（ECRにpush後に更新）
+container_image = "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/myapp-api-dev:latest"
+container_name  = "app"
+container_port  = 3000
+
+# タスクスペック（最小構成）
+task_cpu    = 256   # 0.25 vCPU
+task_memory = 512   # 0.5 GB
+
+# サービス設定
+desired_count = 1  # 開発環境は1タスク
+
+# デプロイ設定（ローリングアップデート）
+deployment_minimum_healthy_percent = 100
+deployment_maximum_percent         = 200
+
+# オートスケーリング（開発環境は無効）
+enable_autoscaling = false
+
+# 環境変数
+environment_variables = {
+  NODE_ENV = "development"
+  PORT     = "3000"
+  LOG_LEVEL = "debug"
+}
+
+# Secrets Manager環境変数（作成後に追加）
+secrets = [
+  # {
+  #   name      = "DATABASE_URL"
+  #   valueFrom = "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:db-url"
+  # },
+  # {
+  #   name      = "REDIS_URL"
+  #   valueFrom = "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:redis-url"
+  # }
+]
+
+# ヘルスチェック猶予期間
+health_check_grace_period = 60
+
+# --------------------------------------------------
+# 共通タグ
+# --------------------------------------------------
+common_tags = {
+  Environment = "dev"
+  Project     = "myapp"
+  ManagedBy   = "Terraform"
+  Owner       = "DevTeam"
+  CostCenter  = "Development"
+}

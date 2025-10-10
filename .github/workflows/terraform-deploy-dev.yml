@@ -1,0 +1,84 @@
+name: Terraform Deploy to Development
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/terraform-deploy-dev.yml"
+      - "terraform/**"
+    types: [opened, synchronize, reopened]
+
+env:
+  AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN_DEV }}
+  AWS_REGION: ap-northeast-1
+
+permissions:
+  id-token: write      # OIDC認証に必要
+  contents: read       # リポジトリ読み取り
+  pull-requests: write # PRコメント投稿
+  issues: write        # Issue投稿
+
+jobs:
+  terraform-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./terraform/environments/dev
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.0  # v1.10以降推奨
+
+      - name: Setup tfcmt
+        uses: shmokmt/actions-setup-tfcmt@v2
+        with:
+          version: v4.7.1
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-session-name: GitHubActions-${{ github.run_id }}
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify AWS credentials
+        run: aws sts get-caller-identity
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Format Check
+        run: terraform fmt -recursive -check
+        continue-on-error: true
+
+      - name: Terraform Plan
+        run: tfcmt -var target:dev plan -patch=false -- terraform plan -no-color
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Terraform Apply
+        if: github.event_name == 'push'
+        run: terraform apply -auto-approve
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Output deployment info
+        if: github.event_name == 'push'
+        run: |
+          echo "## 🎉 Development Environment Deployed!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**ALB URL:** $(terraform output -raw alb_url)" >> $GITHUB_STEP_SUMMARY
+          echo "**Cluster:** $(terraform output -raw cluster_name)" >> $GITHUB_STEP_SUMMARY
+          echo "**Service:** $(terraform output -raw service_name)" >> $GITHUB_STEP_SUMMARY
