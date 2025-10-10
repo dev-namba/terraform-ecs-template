@@ -45,7 +45,7 @@ jobs:
 
       - name: Configure AWS credentials
         if: github.event.repository.is_template == false && env.AWS_ROLE_ARN != ''
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-session-name: GitHubActions-${{ github.run_id }}
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
