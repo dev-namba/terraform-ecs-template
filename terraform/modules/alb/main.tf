@@ -54,15 +54,15 @@ resource "aws_security_group" "alb" {
 
 resource "aws_lb" "main" {
   name               = "${var.project_name}-alb-${var.env_name}"
-  internal           = false  # インターネット向け
+  internal           = false # インターネット向け
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
   subnets            = var.public_subnet_ids
 
-  enable_deletion_protection = var.enable_deletion_protection
-  enable_http2              = true   # HTTP/2 有効化（高速）
-  enable_cross_zone_load_balancing = true  # クロスゾーン負荷分散
-  idle_timeout              = var.idle_timeout
+  enable_deletion_protection       = var.enable_deletion_protection
+  enable_http2                     = true # HTTP/2 有効化（高速）
+  enable_cross_zone_load_balancing = true # クロスゾーン負荷分散
+  idle_timeout                     = var.idle_timeout
 
   # アクセスログ設定（オプション）
   dynamic "access_logs" {
@@ -99,7 +99,7 @@ resource "aws_lb_target_group" "main" {
   health_check {
     enabled             = true
     path                = var.health_check_path
-    port                = "traffic-port"  # ターゲットと同じポート
+    port                = "traffic-port" # ターゲットと同じポート
     protocol            = var.target_protocol
     interval            = var.health_check_interval
     timeout             = var.health_check_timeout
@@ -199,7 +199,7 @@ resource "aws_lb_listener" "http" {
       content {
         port        = "443"
         protocol    = "HTTPS"
-        status_code = "HTTP_301"  # 恒久的なリダイレクト
+        status_code = "HTTP_301" # 恒久的なリダイレクト
       }
     }
 
@@ -225,8 +225,8 @@ resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.main.arn
   port              = 443
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"  # 最新のTLSポリシー
-  
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06" # 最新のTLSポリシー
+
   # 証明書の選択: 既存証明書 または 新規作成した証明書
   certificate_arn = var.certificate_arn != "" ? var.certificate_arn : aws_acm_certificate.main[0].arn
 

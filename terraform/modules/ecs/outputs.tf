@@ -118,7 +118,7 @@ output "ecs_summary" {
 
 output "deployment_commands" {
   description = "デプロイ確認用のコマンド（コピペ用）"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     ECS デプロイ完了！
@@ -156,15 +156,15 @@ output "deployment_commands" {
 output "cicd_config" {
   description = "CI/CD（GitHub Actions等）で使用する設定"
   value = {
-    cluster_name         = aws_ecs_cluster.main.name
-    service_name         = aws_ecs_service.main.name
+    cluster_name           = aws_ecs_cluster.main.name
+    service_name           = aws_ecs_service.main.name
     task_definition_family = aws_ecs_task_definition.main.family
-    container_name       = var.container_name
-    container_image_base = split(":", var.container_image)[0]  # タグを除いたベースURL
-    
+    container_name         = var.container_name
+    container_image_base   = split(":", var.container_image)[0] # タグを除いたベースURL
+
     # GitHub Actions用のコマンド例
     update_service_command = "aws ecs update-service --cluster ${aws_ecs_cluster.main.name} --service ${aws_ecs_service.main.name} --force-new-deployment"
-    
+
     # タスク定義の登録コマンド例
     register_task_command = "aws ecs register-task-definition --cli-input-json file://task-definition.json"
   }
@@ -177,10 +177,10 @@ output "cicd_config" {
 output "service_status" {
   description = "サービスの現在の状態"
   value = {
-    desired_count        = aws_ecs_service.main.desired_count
-    launch_type          = aws_ecs_service.main.launch_type
-    platform_version     = aws_ecs_service.main.platform_version
-    task_definition      = aws_ecs_service.main.task_definition
+    desired_count            = aws_ecs_service.main.desired_count
+    launch_type              = aws_ecs_service.main.launch_type
+    platform_version         = aws_ecs_service.main.platform_version
+    task_definition          = aws_ecs_service.main.task_definition
     load_balancer_configured = length(aws_ecs_service.main.load_balancer) > 0
   }
 }
@@ -210,7 +210,7 @@ output "monitoring_info" {
 
 output "troubleshooting_guide" {
   description = "トラブルシューティング手順"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     トラブルシューティング

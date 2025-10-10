@@ -97,10 +97,10 @@ output "repository_summary" {
     repositories = {
       for repo_name, repo in aws_ecr_repository.main :
       repo_name => {
-        name                  = repo.name
-        url                   = repo.repository_url
-        image_tag_mutability  = repo.image_tag_mutability
-        scan_on_push          = repo.image_scanning_configuration[0].scan_on_push
+        name                 = repo.name
+        url                  = repo.repository_url
+        image_tag_mutability = repo.image_tag_mutability
+        scan_on_push         = repo.image_scanning_configuration[0].scan_on_push
       }
     }
     image_retention_count = var.image_retention_count

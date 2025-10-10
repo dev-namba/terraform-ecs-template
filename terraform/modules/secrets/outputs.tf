@@ -43,7 +43,7 @@ output "ecs_secrets" {
   description = "ECSタスク定義用のsecrets設定"
   value = [
     for name, secret in aws_secretsmanager_secret.main : {
-      name      = upper(replace(name, "-", "_"))  # database-url → DATABASE_URL
+      name      = upper(replace(name, "-", "_")) # database-url → DATABASE_URL
       valueFrom = secret.arn
     }
   ]
@@ -74,9 +74,9 @@ output "setup_instructions" {
     以下のコマンドで各シークレットに実際の値を設定：
     
     ${join("\n    ", [
-      for name, secret in aws_secretsmanager_secret.main :
-      "# ${secret.description}\n    aws secretsmanager put-secret-value \\\n      --secret-id ${secret.name} \\\n      --secret-string \"your-${name}-value\""
-    ])}
+  for name, secret in aws_secretsmanager_secret.main :
+  "# ${secret.description}\n    aws secretsmanager put-secret-value \\\n      --secret-id ${secret.name} \\\n      --secret-string \"your-${name}-value\""
+])}
     
     ========================================
   EOT

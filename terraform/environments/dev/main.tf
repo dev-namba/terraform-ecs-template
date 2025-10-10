@@ -19,11 +19,11 @@ terraform {
 
   # S3バックエンド（State保存先）
   backend "s3" {
-    bucket       = "myapp-terraform-state-dev"  # 事前に作成が必要
+    bucket       = "myapp-terraform-state-dev" # 事前に作成が必要
     key          = "dev/terraform.tfstate"
     region       = "ap-northeast-1"
-    encrypt      = true         # 暗号化推奨
-    use_lockfile = true         # Terraform v1.10+ の新機能（DynamoDB不要）
+    encrypt      = true # 暗号化推奨
+    use_lockfile = true # Terraform v1.10+ の新機能（DynamoDB不要）
   }
 }
 
@@ -100,11 +100,11 @@ module "networking" {
 module "ecr" {
   source = "../../modules/ecr"
 
-  project_name              = var.project_name
-  env_name                  = var.env_name
-  repositories              = var.ecr_repositories
-  image_retention_count     = var.image_retention_count
-  enable_scan_on_push       = var.enable_scan_on_push
+  project_name                  = var.project_name
+  env_name                      = var.env_name
+  repositories                  = var.ecr_repositories
+  image_retention_count         = var.image_retention_count
+  enable_scan_on_push           = var.enable_scan_on_push
   enable_image_tag_immutability = var.enable_image_tag_immutability
 
   common_tags = local.common_tags
@@ -118,10 +118,10 @@ module "ecr" {
 module "iam" {
   source = "../../modules/iam"
 
-  project_name       = var.project_name
-  env_name           = var.env_name
-  aws_account_id     = var.aws_account_id
-  aws_region         = var.aws_region
+  project_name   = var.project_name
+  env_name       = var.env_name
+  aws_account_id = var.aws_account_id
+  aws_region     = var.aws_region
 
   # GitHub OIDC設定
   enable_github_oidc  = var.enable_github_oidc
@@ -131,7 +131,7 @@ module "iam" {
 
   # ECS設定
   ecr_repository_arns = values(module.ecr.repository_arns)
-  secrets_arns        = module.secrets.secret_arns_list  # Secretsモジュールから自動取得
+  secrets_arns        = module.secrets.secret_arns_list # Secretsモジュールから自動取得
   enable_ecs_exec     = var.enable_ecs_exec
 
   # Cloudflare R2設定
@@ -155,11 +155,11 @@ module "iam" {
 module "alb" {
   source = "../../modules/alb"
 
-  project_name          = var.project_name
-  env_name              = var.env_name
-  vpc_id                = module.networking.vpc_id
-  public_subnet_ids     = module.networking.public_subnet_ids
-  vpc_cidr              = module.networking.vpc_cidr
+  project_name      = var.project_name
+  env_name          = var.env_name
+  vpc_id            = module.networking.vpc_id
+  public_subnet_ids = module.networking.public_subnet_ids
+  vpc_cidr          = module.networking.vpc_cidr
 
   # SSL設定
   domain_name           = var.domain_name
@@ -168,9 +168,9 @@ module "alb" {
   certificate_arn       = var.certificate_arn
 
   # ターゲット設定
-  target_port           = var.container_port
-  target_protocol       = "HTTP"
-  target_type           = "ip"
+  target_port     = var.container_port
+  target_protocol = "HTTP"
+  target_type     = "ip"
 
   # ヘルスチェック設定
   health_check_path                = var.health_check_path
@@ -203,10 +203,10 @@ module "ecs" {
   aws_region   = var.aws_region
 
   # ネットワーク設定（他モジュールから取得）
-  vpc_id                   = module.networking.vpc_id
-  private_subnet_ids       = module.networking.private_subnet_ids
-  alb_security_group_id    = module.alb.alb_security_group_id
-  target_group_arn         = module.alb.target_group_arn
+  vpc_id                = module.networking.vpc_id
+  private_subnet_ids    = module.networking.private_subnet_ids
+  alb_security_group_id = module.alb.alb_security_group_id
+  target_group_arn      = module.alb.target_group_arn
 
   # コンテナ設定
   container_image = var.container_image
@@ -218,7 +218,7 @@ module "ecs" {
   task_memory = var.task_memory
 
   # サービス設定
-  desired_count       = var.desired_count
+  desired_count          = var.desired_count
   enable_execute_command = var.enable_ecs_exec
 
   # デプロイ設定
@@ -233,14 +233,14 @@ module "ecs" {
 
   # 環境変数
   environment_variables = var.environment_variables
-  secrets              = var.secrets
+  secrets               = var.secrets
 
   # IAMロール（IAMモジュールから取得）
   task_execution_role_arn = module.iam.ecs_task_execution_role_arn
   task_role_arn           = module.iam.ecs_task_role_arn
 
   # CloudWatch Logs（IAMモジュールから取得）
-  log_group_name   = module.iam.cloudwatch_log_group_name
+  log_group_name    = module.iam.cloudwatch_log_group_name
   log_stream_prefix = "ecs"
 
   # ヘルスチェック

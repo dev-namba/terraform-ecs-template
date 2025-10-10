@@ -24,11 +24,11 @@ variable "env_name" {
 variable "secrets" {
   description = "作成するシークレットのリスト"
   type = list(object({
-    name        = string  # シークレット名（例: database-url）
-    description = string  # 説明
+    name        = string # シークレット名（例: database-url）
+    description = string # 説明
   }))
   default = []
-  
+
   # 例:
   # secrets = [
   #   {
@@ -50,7 +50,7 @@ variable "enable_rotation" {
   description = "自動ローテーションを有効にするか"
   type        = bool
   default     = false
-  
+
   # 本番環境では true を推奨（追加コストあり）
 }
 
@@ -58,7 +58,7 @@ variable "rotation_lambda_arn" {
   description = "ローテーション用Lambda関数のARN"
   type        = string
   default     = ""
-  
+
   # enable_rotation = true の場合に必要
 }
 

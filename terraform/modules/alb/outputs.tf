@@ -128,20 +128,20 @@ output "alb_summary" {
     # 基本情報
     name     = aws_lb.main.name
     dns_name = aws_lb.main.dns_name
-    
+
     # SSL設定
     ssl_enabled     = var.domain_name != "" || var.certificate_arn != ""
     domain_name     = var.domain_name
     certificate_arn = var.certificate_arn != "" ? var.certificate_arn : try(aws_acm_certificate.main[0].arn, "")
-    
+
     # ターゲット設定
-    target_port     = var.target_port
-    target_type     = var.target_type
-    
+    target_port = var.target_port
+    target_type = var.target_type
+
     # セキュリティ設定
     deletion_protection = var.enable_deletion_protection
     access_logs_enabled = var.enable_access_logs
-    
+
     # アクセス情報
     http_url  = "http://${aws_lb.main.dns_name}"
     https_url = var.domain_name != "" ? "https://${var.domain_name}" : ""
@@ -154,7 +154,7 @@ output "alb_summary" {
 
 output "deployment_instructions" {
   description = "デプロイ後の確認手順（表示用）"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     ALB デプロイ完了！
@@ -196,7 +196,7 @@ output "cloudflare_dns_config" {
     type    = "CNAME"
     name    = var.domain_name
     content = aws_lb.main.dns_name
-    proxied = false  # CloudflareのプロキシはOFFにする（ALB側でSSL終端）
+    proxied = false # CloudflareのプロキシはOFFにする（ALB側でSSL終端）
     ttl     = 300
   } : null
 }
@@ -208,9 +208,9 @@ output "cloudflare_dns_config" {
 output "ecs_integration" {
   description = "ECSモジュールで使用する情報（まとめ）"
   value = {
-    target_group_arn       = aws_lb_target_group.main.arn
-    alb_security_group_id  = aws_security_group.alb.id
-    container_port         = var.target_port
-    health_check_path      = var.health_check_path
+    target_group_arn      = aws_lb_target_group.main.arn
+    alb_security_group_id = aws_security_group.alb.id
+    container_port        = var.target_port
+    health_check_path     = var.health_check_path
   }
 }

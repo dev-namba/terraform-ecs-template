@@ -68,7 +68,7 @@ resource "aws_security_group" "ecs_task" {
 
 resource "aws_ecs_task_definition" "main" {
   family                   = "${var.project_name}-task-${var.env_name}"
-  network_mode             = "awsvpc"  # Fargate必須
+  network_mode             = "awsvpc" # Fargate必須
   requires_compatibilities = ["FARGATE"]
   cpu                      = var.task_cpu
   memory                   = var.task_memory
@@ -125,7 +125,7 @@ resource "aws_ecs_task_definition" "main" {
 
       # Linuxパラメータ
       linuxParameters = {
-        initProcessEnabled = true  # シグナル処理を改善
+        initProcessEnabled = true # シグナル処理を改善
       }
     }
   ])
@@ -144,14 +144,14 @@ resource "aws_ecs_task_definition" "main" {
 # タスクを継続的に実行するサービス
 
 resource "aws_ecs_service" "main" {
-  name                               = "${var.project_name}-service-${var.env_name}"
-  cluster                            = aws_ecs_cluster.main.id
-  task_definition                    = aws_ecs_task_definition.main.arn
-  desired_count                      = var.desired_count
-  launch_type                        = "FARGATE"
-  platform_version                   = "LATEST"
-  health_check_grace_period_seconds  = var.health_check_grace_period
-  enable_execute_command             = var.enable_execute_command
+  name                              = "${var.project_name}-service-${var.env_name}"
+  cluster                           = aws_ecs_cluster.main.id
+  task_definition                   = aws_ecs_task_definition.main.arn
+  desired_count                     = var.desired_count
+  launch_type                       = "FARGATE"
+  platform_version                  = "LATEST"
+  health_check_grace_period_seconds = var.health_check_grace_period
+  enable_execute_command            = var.enable_execute_command
 
   # デプロイ設定
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
@@ -168,7 +168,7 @@ resource "aws_ecs_service" "main" {
   network_configuration {
     subnets          = var.private_subnet_ids
     security_groups  = [aws_security_group.ecs_task.id]
-    assign_public_ip = false  # プライベートサブネットなのでfalse
+    assign_public_ip = false # プライベートサブネットなのでfalse
   }
 
   # ALBとの連携
@@ -231,8 +231,8 @@ resource "aws_appautoscaling_policy" "ecs_cpu" {
     }
 
     target_value       = var.autoscaling_cpu_threshold
-    scale_in_cooldown  = 300  # スケールイン（縮小）の待機時間（秒）
-    scale_out_cooldown = 60   # スケールアウト（拡大）の待機時間（秒）
+    scale_in_cooldown  = 300 # スケールイン（縮小）の待機時間（秒）
+    scale_out_cooldown = 60  # スケールアウト（拡大）の待機時間（秒）
   }
 }
 
@@ -255,7 +255,7 @@ resource "aws_appautoscaling_policy" "ecs_memory" {
       predefined_metric_type = "ECSServiceAverageMemoryUtilization"
     }
 
-    target_value       = 80  # メモリ80%でスケールアウト
+    target_value       = 80 # メモリ80%でスケールアウト
     scale_in_cooldown  = 300
     scale_out_cooldown = 60
   }

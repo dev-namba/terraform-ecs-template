@@ -54,12 +54,12 @@ resource "aws_ecr_lifecycle_policy" "main" {
         rulePriority = 1
         description  = "Keep last ${var.image_retention_count} images"
         selection = {
-          tagStatus     = "any"  # タグの有無を問わず
-          countType     = "imageCountMoreThan"
-          countNumber   = var.image_retention_count
+          tagStatus   = "any" # タグの有無を問わず
+          countType   = "imageCountMoreThan"
+          countNumber = var.image_retention_count
         }
         action = {
-          type = "expire"  # 削除する
+          type = "expire" # 削除する
         }
       }
     ]

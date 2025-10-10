@@ -11,9 +11,9 @@
 
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
-  enable_dns_hostnames = true  # EC2にDNS名を付ける（例: ip-10-0-0-5.ec2.internal）
-  enable_dns_support   = true  # VPC内でDNS名前解決を有効化
-  instance_tenancy     = "default"  # 専有ハードウェアは使わない（コスト削減）
+  enable_dns_hostnames = true      # EC2にDNS名を付ける（例: ip-10-0-0-5.ec2.internal）
+  enable_dns_support   = true      # VPC内でDNS名前解決を有効化
+  instance_tenancy     = "default" # 専有ハードウェアは使わない（コスト削減）
 
   tags = merge(
     var.common_tags,
@@ -52,7 +52,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.public_subnet_cidrs[count.index]
   availability_zone       = var.availability_zones[count.index]
-  map_public_ip_on_launch = true  # 起動したEC2に自動でパブリックIPを付与
+  map_public_ip_on_launch = true # 起動したEC2に自動でパブリックIPを付与
 
   tags = merge(
     var.common_tags,
@@ -76,7 +76,7 @@ resource "aws_subnet" "private" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.private_subnet_cidrs[count.index]
   availability_zone       = var.availability_zones[count.index]
-  map_public_ip_on_launch = false  # パブリックIPは付与しない
+  map_public_ip_on_launch = false # パブリックIPは付与しない
 
   tags = merge(
     var.common_tags,

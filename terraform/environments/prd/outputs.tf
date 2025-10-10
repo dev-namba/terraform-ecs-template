@@ -74,7 +74,7 @@ output "service_name" {
 
 output "deployment_summary" {
   description = "本番環境デプロイ完了"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     🎉 本番環境デプロイ完了！
@@ -132,7 +132,7 @@ output "cicd_secrets" {
 
 output "production_checklist" {
   description = "本番環境運用チェックリスト"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     📋 本番環境チェックリスト
@@ -177,7 +177,7 @@ output "production_checklist" {
 
 output "monthly_cost_estimate" {
   description = "月額コスト概算（本番環境）"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     💰 月額コスト概算（本番環境）

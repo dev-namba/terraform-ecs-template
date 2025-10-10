@@ -81,16 +81,16 @@ output "iam_summary" {
     github_actions_enabled = var.enable_github_oidc
     github_repositories    = var.github_repositories
     github_branches        = var.github_branches
-    
+
     # ECSロール
     task_execution_role = aws_iam_role.ecs_task_execution.name
     task_role           = aws_iam_role.ecs_task.name
-    
+
     # 追加設定
     ecs_exec_enabled   = var.enable_ecs_exec
     r2_access_enabled  = var.enable_r2_access
     log_retention_days = var.log_retention_days
-    
+
     # CloudWatch Logs
     log_group_name = aws_cloudwatch_log_group.ecs.name
   }
@@ -103,7 +103,7 @@ output "iam_summary" {
 
 output "github_actions_setup_instructions" {
   description = "GitHub Actionsのセットアップ手順（表示用）"
-  value = !var.enable_github_oidc ? "" : <<-EOT
+  value       = !var.enable_github_oidc ? "" : <<-EOT
 
 ========================================
 GitHub Actions セットアップ手順
@@ -145,9 +145,9 @@ output "ecs_role_usage" {
   description = "ECSでのロール使用例（ドキュメント用）"
   value = {
     task_definition_example = jsonencode({
-      family             = "myapp"
-      executionRoleArn   = aws_iam_role.ecs_task_execution.arn
-      taskRoleArn        = aws_iam_role.ecs_task.arn
+      family           = "myapp"
+      executionRoleArn = aws_iam_role.ecs_task_execution.arn
+      taskRoleArn      = aws_iam_role.ecs_task.arn
       containerDefinitions = [
         {
           name  = "app"

@@ -99,7 +99,7 @@ output "task_definition_revision" {
 
 output "deployment_summary" {
   description = "デプロイ完了後の確認手順"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     🎉 開発環境デプロイ完了！
@@ -157,12 +157,12 @@ output "deployment_summary" {
 output "cicd_secrets" {
   description = "GitHub Secretsに登録する値"
   value = {
-    AWS_ROLE_ARN    = module.iam.github_actions_role_arn
-    AWS_REGION      = var.aws_region
-    ECR_REGISTRY    = split("/", values(module.ecr.repository_urls)[0])[0]
-    ECS_CLUSTER     = module.ecs.cluster_name
-    ECS_SERVICE     = module.ecs.service_name
-    CONTAINER_NAME  = var.container_name
+    AWS_ROLE_ARN   = module.iam.github_actions_role_arn
+    AWS_REGION     = var.aws_region
+    ECR_REGISTRY   = split("/", values(module.ecr.repository_urls)[0])[0]
+    ECS_CLUSTER    = module.ecs.cluster_name
+    ECS_SERVICE    = module.ecs.service_name
+    CONTAINER_NAME = var.container_name
   }
   sensitive = false
 }
@@ -173,7 +173,7 @@ output "cicd_secrets" {
 
 output "monthly_cost_estimate" {
   description = "月額コスト概算（参考値）"
-  value = <<-EOT
+  value       = <<-EOT
     
     ========================================
     💰 月額コスト概算

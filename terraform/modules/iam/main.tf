@@ -305,9 +305,9 @@ resource "aws_iam_role_policy" "ecs_task" {
       # 追加のポリシーステートメント
       [
         for stmt in var.additional_task_policy_statements : {
-          Effect    = stmt.effect
-          Action    = stmt.actions
-          Resource  = stmt.resources
+          Effect   = stmt.effect
+          Action   = stmt.actions
+          Resource = stmt.resources
         }
       ]
     )

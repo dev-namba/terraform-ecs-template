@@ -19,11 +19,11 @@ terraform {
 
   # S3バックエンド（State保存先）
   backend "s3" {
-    bucket       = "myapp-terraform-state-prd"  # 本番用バケット
+    bucket       = "myapp-terraform-state-prd" # 本番用バケット
     key          = "prd/terraform.tfstate"
     region       = "ap-northeast-1"
     encrypt      = true
-    use_lockfile = true  # State Lock（Terraform v1.10+）
+    use_lockfile = true # State Lock（Terraform v1.10+）
   }
 }
 
@@ -39,7 +39,7 @@ provider "aws" {
       Environment = var.env_name
       Project     = var.project_name
       ManagedBy   = "Terraform"
-      Critical    = "true"  # 本番環境マーク
+      Critical    = "true" # 本番環境マーク
     }
   }
 }
@@ -54,7 +54,7 @@ locals {
     {
       Environment = var.env_name
       Project     = var.project_name
-      Backup      = "required"  # バックアップ対象
+      Backup      = "required" # バックアップ対象
     }
   )
 }
@@ -72,7 +72,7 @@ module "networking" {
   availability_zones   = var.availability_zones
   public_subnet_cidrs  = var.public_subnet_cidrs
   private_subnet_cidrs = var.private_subnet_cidrs
-  nat_gateway_count    = var.nat_gateway_count  # 本番は2個推奨
+  nat_gateway_count    = var.nat_gateway_count # 本番は2個推奨
 
   common_tags = local.common_tags
 }
@@ -87,9 +87,9 @@ module "ecr" {
   project_name                  = var.project_name
   env_name                      = var.env_name
   repositories                  = var.ecr_repositories
-  image_retention_count         = var.image_retention_count  # 本番は10個推奨
-  enable_scan_on_push           = var.enable_scan_on_push    # 本番はtrue推奨
-  enable_image_tag_immutability = var.enable_image_tag_immutability  # 本番はtrue推奨
+  image_retention_count         = var.image_retention_count         # 本番は10個推奨
+  enable_scan_on_push           = var.enable_scan_on_push           # 本番はtrue推奨
+  enable_image_tag_immutability = var.enable_image_tag_immutability # 本番はtrue推奨
 
   common_tags = local.common_tags
 }
@@ -110,19 +110,19 @@ module "iam" {
   enable_github_oidc  = var.enable_github_oidc
   github_org          = var.github_org
   github_repositories = var.github_repositories
-  github_branches     = var.github_branches  # 本番は["main"]のみ推奨
+  github_branches     = var.github_branches # 本番は["main"]のみ推奨
 
   # ECS設定
   ecr_repository_arns = values(module.ecr.repository_arns)
   secrets_arns        = var.secrets_arns
-  enable_ecs_exec     = var.enable_ecs_exec  # 本番はfalse推奨
+  enable_ecs_exec     = var.enable_ecs_exec # 本番はfalse推奨
 
   # Cloudflare R2設定
   enable_r2_access = var.enable_r2_access
   r2_bucket_names  = var.r2_bucket_names
 
   # CloudWatch Logs
-  log_retention_days = var.log_retention_days  # 本番は30〜90日推奨
+  log_retention_days = var.log_retention_days # 本番は30〜90日推奨
 
   # 追加ポリシー
   additional_task_policy_statements = var.additional_task_policy_statements
@@ -165,8 +165,8 @@ module "alb" {
   # その他設定
   idle_timeout               = var.alb_idle_timeout
   deregistration_delay       = var.deregistration_delay
-  enable_deletion_protection = var.enable_alb_deletion_protection  # 本番はtrue推奨
-  enable_access_logs         = var.enable_alb_access_logs          # 本番はtrue推奨
+  enable_deletion_protection = var.enable_alb_deletion_protection # 本番はtrue推奨
+  enable_access_logs         = var.enable_alb_access_logs         # 本番はtrue推奨
   access_logs_bucket         = var.alb_access_logs_bucket
 
   common_tags = local.common_tags
@@ -200,7 +200,7 @@ module "ecs" {
 
   # サービス設定（本番は最低2タスク推奨）
   desired_count          = var.desired_count
-  enable_execute_command = var.enable_ecs_exec  # 本番はfalse推奨
+  enable_execute_command = var.enable_ecs_exec # 本番はfalse推奨
 
   # デプロイ設定（ダウンタイムなし）
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
